@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiftBoards</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M2 28a18 18 0 0 1 36 0Z' fill='%23111827'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111827;--mute:#6B7280;--line:#E5E7EB;--blue:#2563EB}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+#bg,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}#fx{z-index:60}
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:20px 16px 60px}
+h1{font-size:clamp(30px,6vw,56px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
+h2{font-size:20px;letter-spacing:-.02em;margin:36px 0 12px}
+.mono,input[type=date]{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:99px;padding:8px 14px;background:#fff;color:var(--ink);max-width:100%}
+button{cursor:pointer;font-weight:600;transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px #11182718}
+.cta{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sm{padding:3px 10px;font-size:12px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:#ffffffee;border:1px solid var(--line);border-radius:18px;padding:16px;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 30px #11182712}
+.hero{text-align:center;padding:48px 0 24px}.hero .row{justify-content:center}
+#clock{display:flex;justify-content:center;gap:8px;margin:18px 0}
+#clock div{border:1px solid var(--line);border-radius:16px;background:#ffffffe6;min-width:72px;padding:10px}
+#clock b{display:block;font:700 clamp(24px,6vw,40px) 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.big{font:700 34px 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:99px;font-size:11px;font-weight:600;padding:2px 9px;background:#F3F4F6}
+.red{background:#FEF2F2;color:#B91C1C}.amb{background:#FFFBEB;color:#92400E}.grn{background:#ECFDF5;color:#047857}.blu{background:#EFF6FF;color:#1D4ED8}
+.bar{height:7px;background:#F3F4F6;border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#2563EB,#7C3AED);transition:width .6s}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}.grow{flex:1;min-width:0}
+.done{text-decoration:line-through;color:var(--mute)}
+#ring{transform:rotate(-90deg)}#arc{transition:stroke-dashoffset 1s ease}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-20px 0 50px #11182718;padding:20px;overflow:auto;z-index:20;transform:translateX(105%);visibility:hidden;transition:.35s}
+#drawer.on{transform:none;visibility:visible}
+dialog{margin:auto;border:1px solid var(--line);border-radius:20px;padding:22px;width:min(400px,92vw)}
+dialog[open]{animation:pop .25s}dialog::backdrop{background:#11182755}
+dialog label{display:block;font-size:13px;margin:10px 0}dialog input{display:block;width:100%;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:16px;z-index:50;transition:.4s;width:max-content;max-width:92vw;visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+@media(max-width:500px){#clock div{min-width:0;flex:1}}
+
+main{padding-top:0}
+.top{position:sticky;top:0;z-index:10;background:#fffffff2;padding:14px 0;border-bottom:1px solid var(--line);gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--ink);text-decoration:none}
+.brand svg{width:36px;height:36px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:100%}
+nav a{padding:8px 14px;border-radius:99px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap}
+nav a.on{background:var(--ink);color:#fff}
+.page{display:none;padding-top:24px}.page.on{display:block;animation:pop .35s}
+h2{margin:40px 0 16px}.grid,.stats{gap:20px}.card{padding:22px}
+.grad{background:linear-gradient(90deg,#0891B2,#7C3AED,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.landing{text-align:center;padding:48px 0}.landing>svg{width:96px;height:96px;margin-bottom:20px}
+.landing p{max-width:520px;margin:16px auto 28px;color:var(--mute);font-size:17px}
+.landing .grid{margin-top:56px;text-align:left}
+.setup{max-width:440px;margin:auto}.setup label{display:block;font-weight:600;margin-bottom:18px}
+.setup select,.setup input{display:block;width:100%;margin-top:6px;padding:12px 16px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal b{text-align:center;font-size:12px;color:var(--mute)}
+.cal button{border-radius:12px;padding:6px 2px;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cal button.sel{border:2px solid var(--ink)}.cal button.now{background:#EFF6FF}
+.dots{display:flex;gap:3px}.dots i{width:7px;height:7px;border-radius:9px}
+.cal .x{background:#FFF1F2}
+.landing .grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+@media(max-width:600px){nav{display:grid;grid-template-columns:repeat(3,1fr);width:100%;text-align:center}}
+.btn{display:inline-block;border:1px solid var(--ink);border-radius:99px;padding:10px 22px;font-weight:600;text-decoration:none}
+a.btn.cta{color:#fff}
+.landing>svg{width:72px;height:72px;margin-bottom:12px}
+.bar i{background:var(--ink)}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><canvas id="fx"></canvas>
+<main>
+<header class="row between top">
+ <a class="brand" href="#home"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 28a18 18 0 0 1 36 0Z" fill="#111827"/></svg>LiftBoards</a>
+ <nav><a href="#home">Home</a><a href="#today">Today</a><a href="#calendar">Calendar</a><a href="#syllabus">Syllabus</a><a href="#dates">Dates</a><a href="#setup">Setup</a></nav>
+</header>
+
+<section class="page landing" id="p-home">
+ <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 28a18 18 0 0 1 36 0Z" fill="#111827"/></svg>
+ <h1>Your board exams,<br>planned day by day.</h1>
+ <p>Pick your board, class and stream. LiftBoards builds your exam calendar and tells you what to study today.</p>
+ <div class="row" style="justify-content:center"><a class="btn cta" href="#setup">Build my plan</a></div>
+ <div class="grid">
+  <div class="card"><h3>Study planner</h3><p class="mute">Pending chapters are spread across your study hours.</p></div>
+  <div class="card"><h3>Spaced revision</h3><p class="mute">Finished chapters return after 3 and 10 days.</p></div>
+  <div class="card"><h3>Early warnings</h3><p class="mute">Tight exam gaps and missed targets are flagged.</p></div>
+ </div>
+</section>
+
+<section class="page" id="p-setup"><div class="card setup">
+ <h2 style="margin-top:0">Set up your plan</h2>
+ <label>Board<select id="board"></select></label>
+ <label>Class<select id="grade"></select></label>
+ <label id="streamWrap">Stream<select id="stream"></select></label>
+ <label>Study hours per day<input id="hours" type="number" min="1" max="14"></label>
+ <div class="row between"><button data-a="reset">Reset preset</button><a class="btn cta" href="#today">Start</a></div>
+ <p class="mute" id="note" style="margin-top:18px"></p>
+</div></section>
+
+<div class="page" id="p-today">
+<section class="hero" style="padding-top:12px">
+ <p class="mute" id="next"></p>
+ <div id="clock"></div>
+ <div class="row"><button class="cta" data-a="timer" id="timer">▶ Focus 25:00</button><button data-a="remind">Remind me</button></div>
+</section>
+
+<section class="stats">
+ <div class="card row">
+  <svg width="90" height="90" viewBox="0 0 90 90"><g id="ring" style="transform-origin:center"><circle cx="45" cy="45" r="38" fill="none" stroke="#F3F4F6" stroke-width="8"/><circle id="arc" cx="45" cy="45" r="38" fill="none" stroke="#111827" stroke-width="8" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></g></svg>
+  <div><div class="big"><span id="score">0</span>%</div><div class="mute">Readiness</div></div>
+ </div>
+ <div class="card"><div class="big"><span id="chap">0</span></div><div class="mute">Chapters done of <span id="total"></span></div></div>
+ <div class="card"><div class="big"><span id="streak">0</span></div><div class="row between"><span class="mute">Day streak</span><button class="sm cta" data-a="checkin" id="checkin"></button></div></div>
+</section>
+
+<h2>Today's focus</h2><div class="card" id="today"></div>
+<h2>Warnings</h2><div class="grid" id="warns"></div>
+</div>
+<div class="page" id="p-calendar">
+ <div class="row between"><button data-a="prev">←</button><h3 id="month"></h3><button data-a="next">→</button></div>
+ <p class="mute" style="margin:14px 0"><span class="dots" style="display:inline-flex"><i style="background:#E11D48"></i></span> Exam &nbsp; <span class="dots" style="display:inline-flex"><i style="background:#F59E0B"></i></span> Milestone &nbsp; <span class="dots" style="display:inline-flex"><i style="background:#2563EB"></i></span> Study &nbsp; <span class="dots" style="display:inline-flex"><i style="background:#10B981"></i></span> Revision &nbsp; </p>
+ <div class="cal" id="cal"></div>
+ <h2 id="dayTitle"></h2><div class="card" id="dayList"></div>
+</div>
+<div class="page" id="p-syllabus">
+ <div class="row between"><h2>Syllabus</h2><div class="row"><button class="cta" data-a="addExam">+ Add exam</button><button data-a="ics">Export .ics</button></div></div>
+ <div class="grid" id="exams"></div>
+</div>
+<div class="page" id="p-dates">
+<div class="row between"><h2>Important dates</h2><button class="sm" data-a="addMile">+ Milestone</button></div>
+<div class="card" id="miles"></div>
+</div>
+</main>
+<aside id="drawer" aria-label="Chapters"></aside>
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),DAY=864e5;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>new Date(s+'T00:00');
+const today=()=>iso(new Date());
+const diff=s=>Math.round((day(s)-day(today()))/DAY);
+const add=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>day(s).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const at=e=>new Date(e.date+'T'+e.time);
+
+const BOARDS={cbse:'CBSE',cisce:'ICSE / ISC',mh:'Maharashtra State',ib:'IB (MYP / DP)'};
+const STREAMS={pcm:'Science PCM',pcb:'Science PCB',com:'Commerce'};
+const CH={
+Physics:'Electrostatics|Current Electricity|Magnetism|Optics|Modern Physics',
+Chemistry:'Solutions|Electrochemistry|Kinetics|Organic Chemistry|Coordination Compounds',
+Mathematics:'Algebra|Calculus|Vectors and 3D|Probability|Revision Papers',
+Biology:'Reproduction|Genetics|Biotechnology|Ecology|Diagrams',
+English:'Reading|Writing|Literature Prose|Literature Poetry',
+Accountancy:'Partnership|Company Accounts|Ratios|Cash Flow',
+Economics:'Micro Basics|National Income|Money and Banking|Indian Economy',
+Business:'Management Principles|Planning|Finance|Marketing',
+Science:'Chemical Reactions|Life Processes|Light|Electricity|Environment',
+Social:'History|Geography|Civics|Economics|Map Work',
+Language:'Prose|Poetry|Grammar|Writing',
+Other:'Unit 1|Unit 2|Unit 3|Revision'};
+const L=s=>s.split('|');
+const SYL={
+'cbse-12':{
+Physics:'Electric Charges and Fields|Electrostatic Potential and Capacitance|Current Electricity|Moving Charges and Magnetism|Magnetism and Matter|Electromagnetic Induction|Alternating Current|Electromagnetic Waves|Ray Optics|Wave Optics|Dual Nature of Radiation and Matter|Atoms|Nuclei|Semiconductor Electronics',
+Chemistry:'Solutions|Electrochemistry|Chemical Kinetics|d- and f-Block Elements|Coordination Compounds|Haloalkanes and Haloarenes|Alcohols, Phenols and Ethers|Aldehydes, Ketones and Carboxylic Acids|Amines|Biomolecules',
+Mathematics:'Relations and Functions|Inverse Trigonometric Functions|Matrices|Determinants|Continuity and Differentiability|Applications of Derivatives|Integrals|Applications of Integrals|Differential Equations|Vector Algebra|Three Dimensional Geometry|Linear Programming|Probability',
+Biology:'Sexual Reproduction in Flowering Plants|Human Reproduction|Reproductive Health|Principles of Inheritance and Variation|Molecular Basis of Inheritance|Evolution|Human Health and Disease|Microbes in Human Welfare|Biotechnology: Principles and Processes|Biotechnology and its Applications|Organisms and Populations|Ecosystem|Biodiversity and Conservation'},
+'cbse-10':{
+Mathematics:'Real Numbers|Polynomials|Pair of Linear Equations|Quadratic Equations|Arithmetic Progressions|Triangles|Coordinate Geometry|Introduction to Trigonometry|Applications of Trigonometry|Circles|Areas Related to Circles|Surface Areas and Volumes|Statistics|Probability',
+Science:'Chemical Reactions and Equations|Acids, Bases and Salts|Metals and Non-metals|Carbon and its Compounds|Life Processes|Control and Coordination|How do Organisms Reproduce|Heredity|Light: Reflection and Refraction|Human Eye and Colourful World|Electricity|Magnetic Effects of Electric Current|Our Environment'},
+'mh-12':{
+Physics:'Rotational Dynamics|Mechanical Properties of Fluids|Kinetic Theory of Gases and Radiation|Thermodynamics|Oscillations|Superposition of Waves|Wave Optics|Electrostatics|Current Electricity|Magnetic Fields due to Electric Current|Magnetic Materials|Electromagnetic Induction|AC Circuits|Dual Nature of Radiation and Matter|Structure of Atoms and Nuclei|Semiconductor Devices',
+Chemistry:'Solid State|Solutions|Ionic Equilibria|Chemical Thermodynamics|Electrochemistry|Chemical Kinetics|Elements of Groups 16, 17 and 18|Transition and Inner Transition Elements|Coordination Compounds|Halogen Derivatives|Alcohols, Phenols and Ethers|Aldehydes, Ketones and Carboxylic Acids|Amines|Biomolecules|Introduction to Polymer Chemistry|Green Chemistry and Nanochemistry',
+Mathematics:'Mathematical Logic|Matrices|Trigonometric Functions|Pair of Straight Lines|Vectors|Line and Plane|Linear Programming|Differentiation|Applications of Derivatives|Indefinite Integration|Definite Integration|Application of Definite Integration|Differential Equations|Probability Distributions|Binomial Distribution'}};
+const textbook=(n,b,g)=>SYL[b+'-'+g]?.[n];
+const chaptersFor=(n,b,g)=>{
+ const t=textbook(n,b,g);if(t)return L(t);
+ if(n.startsWith('Social'))return L(CH.Social);
+ if(/Hindi|Marathi|Language Acquisition/.test(n))return L(CH.Language);
+ if(g<11&&/Math|Science|Physics|Chemistry|Biology/.test(n))return L(CH.Other);
+ return L(CH[Object.keys(CH).find(k=>n.includes(k))]||CH.Other);
+};
+
+// [subject, date, time, hours, code]
+const P={
+'cbse-10':[['Mathematics','2027-02-17','10:30',3,'041'],['Science','2027-02-22','10:30',3,'086'],['English','2027-02-26','10:30',3,'184'],['Hindi','2027-03-03','10:30',3,'002'],['Social Science','2027-03-08','10:30',3,'087']],
+'cbse-12-pcm':[['Physics','2027-02-16','10:30',3,'042'],['English Core','2027-02-19','10:30',3,'301'],['Chemistry','2027-02-27','10:30',3,'043'],['Mathematics','2027-03-02','10:30',3,'041']],
+'cbse-12-pcb':[['Physics','2027-02-16','10:30',3,'042'],['English Core','2027-02-19','10:30',3,'301'],['Chemistry','2027-02-27','10:30',3,'043'],['Biology','2027-03-25','10:30',3,'044']],
+'cbse-12-com':[['English Core','2027-02-19','10:30',3,'301'],['Accountancy','2027-02-23','10:30',3,'055'],['Economics','2027-03-09','10:30',3,'030'],['Business Studies','2027-04-01','10:30',3,'054']],
+'cisce-10':[['English Language','2027-02-15','10:15',2],['English Literature','2027-02-18','10:15',2],['Mathematics','2027-02-22','10:15',3],['History and Civics','2027-02-26','10:15',2],['Geography','2027-03-01','10:15',2],['Hindi','2027-03-04','10:15',3],['Physics','2027-03-08','10:15',2],['Chemistry','2027-03-12','10:15',2],['Biology','2027-03-15','10:15',2]],
+'cisce-12-pcm':[['English Paper 1','2027-02-10','14:00',3],['English Paper 2','2027-02-15','14:00',3],['Chemistry','2027-02-24','14:00',3],['Mathematics','2027-03-01','14:00',3],['Physics','2027-03-08','14:00',3]],
+'cisce-12-pcb':[['English Paper 1','2027-02-10','14:00',3],['English Paper 2','2027-02-15','14:00',3],['Chemistry','2027-02-24','14:00',3],['Physics','2027-03-08','14:00',3],['Biology','2027-03-15','09:00',3]],
+'cisce-12-com':[['English Paper 1','2027-02-10','14:00',3],['English Paper 2','2027-02-15','14:00',3],['Economics','2027-02-18','14:00',3],['Accountancy','2027-02-26','14:00',3],['Business Studies','2027-03-11','14:00',3]],
+'mh-10':[['Marathi','2027-02-15','11:00',3],['English','2027-02-22','11:00',3],['Hindi','2027-02-24','11:00',3],['Mathematics I Algebra','2027-03-02','11:00',2],['Mathematics II Geometry','2027-03-04','11:00',2],['Science I','2027-03-08','11:00',2],['Science II','2027-03-11','11:00',2],['Social Science I','2027-03-13','11:00',2],['Social Science II','2027-03-15','11:00',2]],
+'mh-12-pcm':[['English','2027-02-08','11:00',3],['Physics','2027-02-12','11:00',3],['Chemistry','2027-02-16','11:00',3],['Mathematics','2027-02-20','11:00',3]],
+'mh-12-pcb':[['English','2027-02-08','11:00',3],['Physics','2027-02-12','11:00',3],['Chemistry','2027-02-16','11:00',3],['Biology','2027-02-23','11:00',3]],
+'mh-12-com':[['English','2027-02-08','11:00',3],['Organisation of Commerce (Business)','2027-02-13','11:00',3],['Economics','2027-02-17','11:00',3],['Accountancy','2027-02-25','11:00',3]],
+'ib-12-pcm':[['Physics P1','2027-04-28','13:00',2],['Physics P2','2027-04-29','09:00',2],['Chemistry P1','2027-05-05','13:00',2],['English A P1','2027-05-06','13:00',2],['Mathematics P1','2027-05-13','13:00',2],['Mathematics P2','2027-05-14','09:00',2]],
+'ib-12-pcb':[['Chemistry P1','2027-05-05','13:00',2],['English A P1','2027-05-06','13:00',2],['Biology P1','2027-05-10','13:00',2],['Biology P2','2027-05-11','09:00',2],['Mathematics P1','2027-05-13','13:00',2]],
+'ib-12-com':[['History P1/P2','2027-05-03','13:00',3],['English A P1','2027-05-06','13:00',2],['Economics P2','2027-05-11','13:00',2],['Economics P1','2027-05-12','09:00',2],['Mathematics P1','2027-05-13','13:00',2]]};
+
+function sample(b,g,s){
+ const senior=g>=11;
+ const subs=senior?{pcm:['English','Physics','Chemistry','Mathematics'],pcb:['English','Physics','Chemistry','Biology'],com:['English','Accountancy','Economics','Business Studies']}[s]:['English','Mathematics','Science','Social Science',b==='ib'?'Language Acquisition':'Hindi'];
+ const start=b==='ib'&&g>=11?'2027-05-03':'2027-03-01';
+ return subs.map((n,i)=>[n,add(start,i*3),'09:00',senior?3:2]);
+}
+function build(b,g,s){
+ const key=b+'-'+g+(g>=11?'-'+s:'');
+ const real=P[key],rows=real||sample(b,g,s);
+ const exams=rows.map(r=>{
+  const names=chaptersFor(r[0],b,g),span=Math.max(diff(r[1])-10,names.length);
+  return{id:uid(),subject:r[0],date:r[1],time:r[2],hours:r[3],code:r[4]||'',official:!!real,book:!!textbook(r[0],b,g),
+   chapters:names.map((n,i)=>({id:uid(),name:n,target:add(today(),Math.round(span*(i+1)/names.length)),done:false}))};
+ });
+ const first=exams.map(e=>e.date).sort()[0],last=exams.map(e=>e.date).sort().pop();
+ const m=(name,from,to,est=true)=>({id:uid(),name,from,to:to||from,est});
+ const practical=b==='cbse'&&(g===10||g===12)?m('Practicals / Internals','2027-01-01','2027-02-13',false):b==='mh'&&g===12?m('Practicals / Internals','2027-01-20','2027-02-06',false):b==='mh'&&g===10?m('Practicals / Internals','2027-01-28','2027-02-13',false):m('Practicals / Internals',add(first,-40),add(first,-12));
+ const result=b==='ib'&&g===12?'2027-07-06':add(last,b==='ib'?60:g===10||g===12?50:20);
+ const miles=[m(g===10||g===12?'Pre-Boards':'Revision tests','2027-01-04','2027-01-16'),practical,m('Admit card / hall ticket',add(first,-20)),m('Theory exams',first,last,!real),m('Result day',result)];
+ return{start:today(),exams,miles};
+}
+
+const KEY='liftboards-v2';
+let S={board:'cbse',grade:12,stream:'pcm',sets:{},checks:[],notified:'',hours:4},open=null,storeOK=true;
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){storeOK=false}
+const key=()=>S.board+'-'+S.grade+(S.grade>=11?'-'+S.stream:'');
+const data=()=>S.sets[key()]||(S.sets[key()]=build(S.board,S.grade,S.stream));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storeOK=false;toast('Could not save in this browser')}};
+
+function stats(e){
+ const t=e.chapters.length,done=e.chapters.filter(c=>c.done).length,pend=t-done;
+ const over=e.chapters.filter(c=>!c.done&&c.target<today()).length;
+ const pct=t?Math.round(done/t*100):0,left=diff(e.date);
+ const span=Math.max(1,(day(e.date)-day(data().start))/DAY),elapsed=Math.min(1,Math.max(0,-diff(data().start)/span));
+ const ready=t?Math.max(0,Math.round(pct-over/t*30)):0;
+ return{t,done,pend,over,pct,left,ready,behind:pend>0&&(over>0||elapsed-pct/100>.15)};
+}
+const upcoming=()=>data().exams.filter(e=>at(e)>new Date()).sort((a,b)=>at(a)-at(b));
+function focus(){
+ const list=[];
+ upcoming().forEach(e=>{
+  const s=stats(e),urg=s.pend/Math.max(1,s.left)+s.over*.5;
+  e.chapters.filter(c=>!c.done).sort((a,b)=>a.target.localeCompare(b.target)).slice(0,2).forEach(c=>{
+   const d=diff(c.target);
+   list.push({e,c,d,score:urg+(d<0?1:0)+.5/(1+Math.max(0,d))});
+  });
+ });
+ return list.sort((a,b)=>b.score-a.score).slice(0,5);
+}
+function streak(){
+ const set=new Set(S.checks);let d=set.has(today())?today():add(today(),-1),n=0;
+ while(set.has(d)){n++;d=add(d,-1)}
+ return n;
+}
+const due=c=>{const d=diff(c.target);return c.done?'<span class="pill grn">Done</span>':d<0?`<span class="pill red">${-d}d overdue</span>`:d===0?'<span class="pill amb">Due today</span>':`<span class="pill">Due in ${d}d</span>`};
+const check=(e,c)=>`<input type="checkbox" data-e="${e.id}" data-c="${c.id}" ${c.done?'checked':''} aria-label="${esc(c.name)}">`;
+
+function roll(el,to){
+ const from=+el.textContent||0,t0=performance.now();
+ const step=t=>{const k=Math.max(0,Math.min(1,(t-t0)/600));el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+function render(){
+ const D=data(),ex=[...D.exams].sort((a,b)=>at(a)-at(b));
+ $('#board').value=S.board;$('#grade').value=S.grade;$('#stream').value=S.stream;
+ $('#streamWrap').hidden=S.grade<11;$('#hours').value=S.hours;
+ $('#note').textContent=(ex.some(e=>e.official)?'Preset theory dates are from published 2027 timetables as reported online. Verify with your admit card. Textbook chapter lists cover CBSE 10 (Maths, Science), CBSE 12 and Maharashtra 12 science. Check them against your official syllabus. Other chapters and "Estimated" dates are samples.':'All dates here are SAMPLES. Replace them with your school’s schedule.')+(storeOK?'':' Saving is blocked in this browser.');
+ let w=0,sum=0,done=0,total=0;
+ ex.forEach(e=>{const s=stats(e),k=1+30/(Math.max(0,s.left)+30);w+=k;sum+=s.ready*k;done+=s.done;total+=s.t});
+ const score=w?Math.round(sum/w):0;
+ roll($('#score'),score);roll($('#chap'),done);roll($('#streak'),streak());
+ $('#total').textContent=total;
+ $('#arc').style.strokeDashoffset=238.8*(1-score/100);
+ const checked=S.checks.includes(today());
+ $('#checkin').textContent=checked?'Checked in ✓':'Check in';$('#checkin').disabled=checked;
+
+ $('#today').innerHTML=focus().map(f=>`<label class="item">${check(f.e,f.c)}<span class="grow"><b>${esc(f.c.name)}</b><br><span class="mute">${esc(f.e.subject)} · exam in ${diff(f.e.date)}d</span></span>${due(f.c)}</label>`).join('')||'<p class="mute">Nothing pending.</p>';
+
+ const warns=[],up=upcoming();
+ up.slice(1).forEach((e,i)=>{const g=Math.round((day(e.date)-day(up[i].date))/DAY);if(g<=2)warns.push(['amb','Tight gap',`${up[i].subject} → ${e.subject}: ${g?g+' day(s)':'same day'}`])});
+ up.forEach(e=>{const s=stats(e);if(s.behind)warns.push(['red','Behind schedule',`${e.subject}: ${s.pct}% done, ${s.over} overdue`])});
+ $('#warns').innerHTML=warns.map(x=>`<div class="card"><span class="pill ${x[0]}">${x[1]}</span><p>${esc(x[2])}</p></div>`).join('')||'<p class="mute">All clear.</p>';
+
+ $('#exams').innerHTML=ex.map(e=>{const s=stats(e);return`<article class="card">
+  <div class="row between"><span class="pill blu mono" data-count="${e.id}"></span><span class="pill ${e.official?'grn':''}">${e.official?'Published date':'Sample / custom'}</span></div>
+  <h3>${esc(e.subject)}</h3>
+  <p class="mute mono">${nice(e.date)} · ${e.time} · ${e.hours}h${e.code?' · Code '+esc(e.code):''}</p>
+  <div class="bar"><i style="width:${s.pct}%"></i></div>
+  <p class="mute">${e.book?'Textbook chapters':'Template chapters: paste yours'}<br>${s.pct}% done · readiness ${s.ready}%</p>
+  <div class="row"><button class="sm cta" data-a="open" data-e="${e.id}">Chapters (${s.done}/${s.t})</button><button class="sm" data-a="editExam" data-e="${e.id}">Edit</button><button class="sm" data-a="delExam" data-e="${e.id}">Delete</button></div>
+ </article>`}).join('')||'<p class="mute">No exams. Add one.</p>';
+
+ $('#miles').innerHTML=[...D.miles].sort((a,b)=>a.from.localeCompare(b.from)).map(m=>{
+  const st=m.to<today()?['grn','Completed']:m.from<=today()?['amb','Active window']:['blu','Upcoming'];
+  return`<div class="item"><span class="grow"><b>${esc(m.name)}</b><br><span class="mute mono">${nice(m.from)}${m.to!==m.from?' – '+nice(m.to):''}${m.est?' · Estimated':''}</span></span><span class="pill ${st[0]}">${st[1]}</span><button class="sm" data-a="editMile" data-m="${m.id}">Edit</button><button class="sm" data-a="delMile" data-m="${m.id}" aria-label="Delete">✕</button></div>`}).join('');
+ calendar();drawer();tick();
+}
+function drawer(){
+ const e=data().exams.find(x=>x.id===open),el=$('#drawer');
+ el.classList.toggle('on',!!e);
+ if(!e)return;
+ el.innerHTML=`<div class="row between"><h3>${esc(e.subject)}</h3><button class="sm" data-a="close">Close</button></div>
+ <div class="bar"><i style="width:${stats(e).pct}%"></i></div>
+ ${e.chapters.map(c=>`<div class="item">${check(e,c)}<span class="grow"><span class="${c.done?'done':''}">${esc(c.name)}</span><br><span class="mute mono">${nice(c.target)}</span> ${due(c)}</span><button class="sm" data-a="editCh" data-c="${c.id}">Edit</button><button class="sm" data-a="delCh" data-c="${c.id}" aria-label="Delete">✕</button></div>`).join('')}
+ <button class="cta" data-a="addCh" style="margin-top:14px">+ Chapter</button> <button data-a="paste">Paste syllabus</button>`;
+}
+function tick(){
+ const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]};
+ const n=upcoming()[0];
+ $('#next').textContent=n?`Next: ${n.subject} · ${nice(n.date)}, ${n.time}`:'No upcoming exams';
+ $('#clock').innerHTML=fmt(n?at(n)-Date.now():0).map((v,i)=>`<div><b>${pad(v)}</b><span class="mute">${['Days','Hours','Mins','Secs'][i]}</span></div>`).join('');
+ document.querySelectorAll('[data-count]').forEach(el=>{
+  const e=data().exams.find(x=>x.id===el.dataset.count);if(!e)return;
+  const v=fmt(at(e)-Date.now());
+  el.textContent=at(e)>new Date()?`${v[0]}d ${pad(v[1])}:${pad(v[2])}:${pad(v[3])}`:'Completed';
+ });
+}
+
+function modal(title,fields,done){
+ const f=$('#form');
+ f.innerHTML=`<h3>${title}</h3>`+fields.map(([k,l,t,v])=>`<label>${l}<input name="${k}" type="${t}" value="${esc(v)}" required ${t==='number'?'min="0.5" step="0.5"':''}></label>`).join('')+'<div class="row" style="justify-content:flex-end"><button type="button" onclick="dlg.close()">Cancel</button><button class="cta">Save</button></div>';
+ f.onsubmit=()=>{done(Object.fromEntries(new FormData(f)));save();render()};
+ $('#dlg').showModal();
+}
+function examForm(e){
+ modal(e?'Edit exam':'Add exam',[['subject','Subject','text',e?.subject||''],['date','Date','date',e?.date||add(today(),30)],['time','Start time','time',e?.time||'10:30'],['hours','Hours','number',e?.hours||3]],v=>{
+  v.hours=+v.hours;v.official=false;
+  if(e)Object.assign(e,v);else data().exams.push({id:uid(),code:'',chapters:[],...v});
+ });
+}
+function chapterForm(e,c){
+ modal(c?'Edit chapter':'Add chapter',[['name','Chapter / topic','text',c?.name||''],['target','Target date','date',c?.target||add(today(),7)]],v=>{if(c)Object.assign(c,v);else e.chapters.push({id:uid(),done:false,...v})});
+}
+function mileForm(m){
+ modal(m?'Edit milestone':'Add milestone',[['name','Name','text',m?.name||''],['from','Start date','date',m?.from||today()],['to','End date','date',m?.to||today()]],v=>{
+  if(v.to<v.from)v.to=v.from;v.est=false;
+  if(m)Object.assign(m,v);else data().miles.push({id:uid(),...v});
+ });
+}
+function ics(){
+ const t=s=>String(s).replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/\n/g,'\\n');
+ const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ const local=d=>iso(d).replace(/-/g,'')+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+ const utc=d=>d.toISOString().replace(/[-:]|\.\d+/g,'');
+ const ev=(id,sum,a,b)=>['BEGIN:VEVENT','UID:'+id+'@liftboards','DTSTAMP:'+stamp,a,b,'SUMMARY:'+t(sum),'END:VEVENT'];
+ const out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LiftBoards//EN'];
+ data().exams.forEach(e=>out.push(...ev(e.id,e.subject+' exam','DTSTART:'+utc(at(e)),'DTEND:'+utc(new Date(+at(e)+e.hours*36e5)))));
+ data().miles.forEach(m=>out.push(...ev(m.id,m.name+(m.est?' (estimated)':''),'DTSTART;VALUE=DATE:'+m.from.replace(/-/g,''),'DTEND;VALUE=DATE:'+add(m.to,1).replace(/-/g,''))));
+ out.push('END:VCALENDAR');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([out.join('\r\n')+'\r\n'],{type:'text/calendar'}));
+ a.download='liftboards-'+key()+'.ics';a.click();
+ toast('Calendar file downloaded. Import it in Google Calendar settings.');
+}
+let tt;
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),4500)}
+function message(){const f=focus()[0],n=upcoming()[0];return(n?`${n.subject} in ${diff(n.date)} days. `:'')+(f?`Study today: ${f.c.name} (${f.e.subject}).`:'No pending chapters.')}
+async function remind(){
+ toast(message());
+ if(!('Notification'in window))return;
+ try{
+  if(await Notification.requestPermission()==='granted'){new Notification('LiftBoards',{body:message()});S.notified=today();save()}
+ }catch(e){}
+}
+function confetti(){
+ const c=$('#fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const p=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,c:COLORS[Math.random()*6|0]}));
+ let n=0;(function f(){x.clearRect(0,0,c.width,c.height);if(++n>110)return;p.forEach(q=>{q.vy+=.4;q.x+=q.vx;q.y+=q.vy;x.fillStyle=q.c;x.fillRect(q.x,q.y,8,5)});requestAnimationFrame(f)})();
+}
+
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,D=data(),e=D.exams.find(x=>x.id===(b.dataset.e||open)),c=e?.chapters.find(x=>x.id===b.dataset.c),m=D.miles.find(x=>x.id===b.dataset.m);
+ const drop=(arr,item,label)=>{if(confirm('Delete '+label+'?')){arr.splice(arr.indexOf(item),1);save();render()}};
+ if(a==='open'){open=e.id;drawer()}
+ if(a==='close'){open=null;drawer()}
+ if(a==='addExam')examForm();
+ if(a==='editExam')examForm(e);
+ if(a==='delExam')drop(D.exams,e,e.subject);
+ if(a==='addCh')chapterForm(e);
+ if(a==='paste'){const v=prompt('Paste chapters, separated by ; or new lines');if(v){v.split(/[;\n]/).map(x=>x.trim()).filter(Boolean).forEach(n=>e.chapters.push({id:uid(),name:n,target:add(today(),Math.max(0,diff(e.date)-7)),done:false}));save();render()}}
+ if(a==='prev'||a==='next'){month.setMonth(month.getMonth()+(a==='next'?1:-1));calendar()}
+ if(a==='day'){picked=b.dataset.d;calendar()}
+ if(a==='timer')timer();
+ if(a==='editCh')chapterForm(e,c);
+ if(a==='delCh')drop(e.chapters,c,c.name);
+ if(a==='addMile')mileForm();
+ if(a==='editMile')mileForm(m);
+ if(a==='delMile')drop(D.miles,m,m.name);
+ if(a==='ics')ics();
+ if(a==='remind')remind();
+ if(a==='checkin'){S.checks.push(today());save();render()}
+ if(a==='reset'&&confirm('Reset this board/grade to preset? Your edits here are lost.')){delete S.sets[key()];open=null;save();render()}
+});
+document.addEventListener('change',ev=>{
+ const t=ev.target;
+ if(t.dataset.c){
+  const e=data().exams.find(x=>x.id===t.dataset.e),c=e.chapters.find(x=>x.id===t.dataset.c);
+  c.done=t.checked;c.doneOn=c.done?today():'';save();render();
+  if(c.done&&e.chapters.every(x=>x.done)){confetti();toast(e.subject+' complete.')}
+ }
+ if(t.id==='hours'){S.hours=Math.min(14,Math.max(1,+t.value||4));save();render()}
+ if(['board','grade','stream'].includes(t.id)){S[t.id]=t.id==='grade'?+t.value:t.value;open=null;data();save();render()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open){open=null;drawer()}});
+
+let month=new Date(new Date().getFullYear(),new Date().getMonth(),1),picked=today(),tm=null;
+function plan(){
+ const per=Math.max(1,Math.floor(S.hours/2)),out={},queue=upcoming().map(e=>({e,list:e.chapters.filter(c=>!c.done)}));
+ let left=0;
+ for(let i=0;i<240;i++){
+  const d=add(today(),i);
+  for(let k=0;k<per;k++){
+   const q=queue.filter(q=>q.list.length&&q.e.date>d).sort((a,b)=>b.list.length/Math.max(1,diff(b.e.date)-i)-a.list.length/Math.max(1,diff(a.e.date)-i))[0];
+   if(!q)break;
+   (out[d]=out[d]||[]).push([q.e,q.list.shift()]);
+  }
+ }
+ queue.forEach(q=>left+=q.list.length);
+ return{out,left};
+}
+function events(){
+ const ev={},put=(d,c,t)=>(ev[d]=ev[d]||[]).push([c,t]),p=plan();
+ data().exams.forEach(e=>{put(e.date,'#E11D48',`${e.subject} exam, ${e.time}`);e.chapters.forEach(c=>{if(c.done&&c.doneOn)[3,10].forEach(n=>put(add(c.doneOn,n),'#10B981',`Revise: ${c.name} (${e.subject})`))})});
+ data().miles.forEach(m=>{put(m.from,'#F59E0B',m.name+' starts');if(m.to!==m.from)put(m.to,'#F59E0B',m.name+' ends')});
+ Object.entries(p.out).forEach(([d,l])=>l.forEach(([e,c])=>put(d,'#2563EB',`Study: ${c.name} (${e.subject})`)));
+ return{ev,left:p.left};
+}
+function calendar(){
+ const{ev,left}=events(),y=month.getFullYear(),m=month.getMonth();
+ $('#month').textContent=month.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ let s=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat((month.getDay()+6)%7);
+ for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+  const d=iso(new Date(y,m,i)),colors=[...new Set((ev[d]||[]).map(x=>x[0]))];
+  s+=`<button data-a="day" data-d="${d}" aria-label="${nice(d)}" class="${d===picked?'sel ':''}${d===today()?'now ':''}${colors.includes('#E11D48')?'x':''}">${i}<span class="dots">${colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`;
+ }
+ $('#cal').innerHTML=s;
+ $('#dayTitle').textContent=nice(picked);
+ $('#dayList').innerHTML=((ev[picked]||[]).map(([c,t])=>`<div class="item"><span class="dots"><i style="background:${c}"></i></span><span class="grow">${esc(t)}</span></div>`).join('')||'<p class="mute">Free day.</p>')+(left?`<p class="pill red">${left} chapters do not fit before their exams. Increase study hours.</p>`:'');
+}
+function timer(){
+ const b=$('#timer');
+ if(tm){clearInterval(tm);tm=null;b.textContent='▶ Focus 25:00';return}
+ const end=Date.now()+15e5;
+ tm=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));b.textContent=`■ ${pad(s/60|0)}:${pad(s%60)}`;if(!s){clearInterval(tm);tm=null;b.textContent='▶ Focus 25:00';if(!S.checks.includes(today()))S.checks.push(today());save();render();confetti();toast('Focus session done. Take 5 minutes.')}},500);
+}
+function route(){
+ let p=location.hash.slice(1);if(!$('#p-'+p))p='home';
+ document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+p));
+ open=null;drawer();scrollTo(0,0);setTimeout(()=>scrollTo(0,0),0);
+}
+addEventListener('hashchange',route);
+
+const COLORS=['#2563EB','#4F46E5','#7C3AED','#FB7185','#F59E0B','#10B981'];
+(function particles(){
+ const c=$('#bg'),x=c.getContext('2d');let W,H,mx=-999,my=-999,p=[];
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function size(){
+  const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  p=Array.from({length:W<600?110:260},()=>({a:Math.random()*Math.PI*2,r:.28+Math.random()*.55,s:.0003+Math.random()*.0009,c:COLORS[Math.random()*6|0],l:3+Math.random()*6,ox:0,oy:0}));
+  if(still)draw();
+ }
+ function draw(){
+  x.clearRect(0,0,W,H);x.lineCap='round';x.lineWidth=2.4;
+  const R=Math.max(W,H*.8)*.65;
+  p.forEach(q=>{
+   if(!still)q.a+=q.s;
+   let px=W/2+Math.cos(q.a)*q.r*R,py=H*.34+Math.sin(q.a)*q.r*R*.62;
+   const dx=px-mx,dy=py-my,d=Math.hypot(dx,dy)||1,push=d<140?(140-d)*.35:0;
+   q.ox+=(dx/d*push-q.ox)*.08;q.oy+=(dy/d*push-q.oy)*.08;px+=q.ox;py+=q.oy;
+   const ang=q.a+Math.PI/2;
+   x.strokeStyle=q.c;x.globalAlpha=.15+q.r*.45;
+   x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(ang)*q.l,py+Math.sin(ang)*q.l);x.stroke();
+  });
+  if(!still)requestAnimationFrame(draw);
+ }
+ addEventListener('resize',size);
+ addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+ size();if(!still)draw();
+})();
+
+$('#board').innerHTML=Object.entries(BOARDS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#grade').innerHTML=[8,9,10,11,12].map(g=>`<option value="${g}">Grade ${g}</option>`).join('');
+$('#stream').innerHTML=Object.entries(STREAMS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+data();save();render();route();
+let current=today();
+setInterval(()=>{if(today()!==current){current=today();render()}else tick()},1000);
+if('Notification'in window&&Notification.permission==='granted'&&S.notified!==today())remind();
+</script>
+<script>
+(()=>{
+const Q=[
+['Electric Charges and Fields',"State Coulomb's law.",['Force between two point charges is proportional to the product of the charges.','It is inversely proportional to the square of the distance between them.','It acts along the line joining them.','Formula: F = q1 q2 / (4πε0 r²)']],
+['Electric Charges and Fields',"State Gauss's theorem.",['Applies to any closed surface.','Total electric flux equals enclosed charge divided by ε0.','Formula: ∮E·dS = q/ε0','Charges outside add no net flux.']],
+['Current Electricity',"State Kirchhoff's two laws.",['Junction rule: sum of currents entering equals sum leaving.','It follows from conservation of charge.','Loop rule: sum of potential changes around a closed loop is zero.','It follows from conservation of energy.']],
+['Current Electricity','Relate current and drift velocity.',['Let n = electron density, A = area, vd = drift speed.','Charge crossing in time t: q = n e A vd t.','Current I = q/t.','Result: I = n e A vd']],
+['Solutions',"State Raoult's law for volatile liquids.",['Partial vapour pressure of each component is proportional to its mole fraction.','p1 = p1° x1 and p2 = p2° x2','Total pressure: p = p1 + p2','Ideal solutions obey it over the whole range.']]];
+const sec=document.createElement('div');sec.className='page';sec.id='p-practice';
+sec.innerHTML='<h2>Daily practice</h2><p class="mute">Sample set: 3 chapters of Class 12 science. Write your answer first, then compare.</p><div class="grid">'+Q.map(([c,q,a],i)=>`<div class="card"><span class="pill">${c}</span><h3>${q}</h3><textarea rows="4" style="width:100%;font:inherit;margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:10px" aria-label="Your answer"></textarea><details><summary>How to write it</summary><ol style="padding-left:20px">${a.map(x=>`<li>${x}</li>`).join('')}</ol></details><button class="sm" data-say="${i}" style="margin-top:10px">Listen / stop</button></div>`).join('')+'</div>';
+document.querySelector('main').appendChild(sec);
+const link=document.createElement('a');link.href='#practice';link.textContent='Practice';document.querySelector('nav').appendChild(link);
+sec.addEventListener('click',e=>{const i=e.target.dataset.say;if(i===undefined||!window.speechSynthesis)return;if(speechSynthesis.speaking){speechSynthesis.cancel();return}speechSynthesis.speak(new SpeechSynthesisUtterance(Q[i][1]+' '+Q[i][2].join(' ')))});
+addEventListener('hashchange',()=>window.speechSynthesis&&speechSynthesis.cancel());
+route();
+})();
+</script>
+<script>
+(()=>{
+const N={
+'Electric Charges and Fields':['F = q1q2/(4πε0r²); E = F/q; flux = q/ε0','Dipole field: axial is 2 times equatorial','MCQ: SI unit of flux? Answer: N m²/C'],
+'Current Electricity':['V = IR; I = neAvd; P = VI','Junction = charge, Loop = energy','MCQ: Loop rule conserves? Answer: energy'],
+'Solutions':['p = p1°x1 + p2°x2; π = CRT','Colligative: depends on number of particles','MCQ: Unit of molality? Answer: mol/kg']};
+const el=(id,html)=>{const s=document.createElement('div');s.className='page';s.id='p-'+id;s.innerHTML=html;document.querySelector('main').appendChild(s);return s};
+const f=el('focus','<h2>Focus mode</h2><p class="mute">Pick a chapter. Keep other apps closed yourself.</p><select id="fc" aria-label="Chapter"></select> <button id="fs">Full screen</button><div class="card" id="fn" style="margin-top:16px"></div>');
+const fc=f.querySelector('#fc');fc.innerHTML=Object.keys(N).map(k=>`<option>${k}</option>`).join('');
+const show=()=>{const n=N[fc.value];f.querySelector('#fn').innerHTML=['Formulas','Memory trick','Quick MCQ'].map((t,i)=>`<h3>${t}</h3><p>${n[i]}</p>`).join('')};
+fc.onchange=show;show();
+f.querySelector('#fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+const a=document.createElement('a');a.href='#focus';a.textContent='Focus';document.querySelector('nav').appendChild(a);
+const g=document.createElement('div');g.className='card';g.style.marginBottom='16px';document.querySelector('#p-today').prepend(g);
+const quotes=['Small steps daily beat one big night.','Finish one chapter. Then the next.','Practice makes recall fast.'];
+const hi=()=>{const hr=new Date().getHours();g.innerHTML=`<h3>${hr<12?'Good morning':hr<17?'Good afternoon':'Good evening'}, ${esc(S.name||'student')}. How is the preparation going?</h3><p class="mute">${quotes[new Date().getDate()%3]}</p>`};
+const w=document.createElement('div');w.innerHTML='<label>Your name<input id="nm" maxlength="30"></label><label>Target board exam year<select id="yr"><option>2027</option><option>2028</option></select></label><p class="mute">Preset dates are for the 2026–27 session only.</p>';
+document.querySelector('.setup h2').after(w);
+const nm=w.querySelector('#nm'),yr=w.querySelector('#yr');nm.value=S.name||'';yr.value=S.year||'2027';
+nm.oninput=()=>{S.name=nm.value.trim();save();hi()};yr.onchange=()=>{S.year=yr.value;save()};
+hi();
+if(S.name&&['','#home'].includes(location.hash))location.hash='today';
+route();
+})();
+</script>
+</body>
+</html>
